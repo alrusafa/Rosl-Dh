@@ -1606,7 +1606,7 @@ stg.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
 stg.addEventListener('touchend',e=>{ if(sx===null)return; const d=e.changedTouches[0].clientX-sx; if(Math.abs(d)>70){ d<0?go(cur+1):go(cur-1);} sx=null; });
 
 /* باركود */
-const PAGE_URL=''; /* ضع هنا رابط الصفحة النهائي إن أردت، أو اتركه فارغاً ليستخدم رابط الصفحة الحالي */
+const PAGE_URL='https://alrusafa.github.io/Rosl-Dh/';
 const pageURL=()=>PAGE_URL||location.href.split('#')[0].split('?')[0];
 function qrSVG(text){const q=new QRCode(-1,QRErrorCorrectLevel.M);q.addData(text);q.make();const n=q.getModuleCount(),b=3;let p='';
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x+b} ${y+b}h1v1h-1z`;
