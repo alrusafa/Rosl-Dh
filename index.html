@@ -243,7 +243,7 @@ body.print-mode .printdoc{display:block}
     <button class="ib" id="menu" aria-label="الفهرس"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
   <div class="prog"><i id="pbar"></i></div>
-  <div class="stage" id="stage"></div>
+  <div class="stage" id="stage" tabindex="0" aria-label="منطقة عرض الشرائح"></div>
   <div class="nav">
     <button class="nb prev" id="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" transform="scale(-1 1) translate(-24 0)"/></svg>السابق</button>
     <div class="cnt" id="cnt"></div>
@@ -1642,6 +1642,7 @@ $('toc').onclick=e=>{const a=e.target.closest('a');if(a){go(+a.dataset.i);$('dra
 // تفعيل ملء الشاشة عند الدخول
 function openMaterial(){
   show(true);
+  try{$('stage').focus({preventScroll:true});}catch(e){$('stage').focus();}
   const el = document.documentElement;
   if (el.requestFullscreen) {
     el.requestFullscreen().catch(()=>{});
@@ -1672,9 +1673,20 @@ $('back').onclick=()=>{
 $('next').onclick=()=>go(cur+1); $('prev').onclick=()=>go(cur-1);
 $('menu').onclick=()=>$('drawer').classList.remove('hidden');
 $('ov').onclick=$('xd').onclick=()=>$('drawer').classList.add('hidden');
-document.addEventListener('keydown',e=>{ if($('viewer').classList.contains('hidden'))return;
-  if(e.key==='ArrowLeft')go(cur+1); if(e.key==='ArrowRight')go(cur-1);
-  if(e.key==='PageDown'){e.preventDefault();go(cur+1);} if(e.key==='PageUp'){e.preventDefault();go(cur-1);} if(e.key==='Escape')$('drawer').classList.add('hidden'); });
+// دعم ريموت العروض (Presenter) ومفاتيح التنقل الشائعة
+document.addEventListener('keydown',e=>{
+  if($('viewer').classList.contains('hidden')) return;
+  const k=e.key, c=e.code, n=e.keyCode || e.which;
+  const nextKeys=['ArrowLeft','ArrowDown','PageDown',' ','Spacebar','Enter','N','n','BrowserForward','MediaTrackNext','Next'];
+  const prevKeys=['ArrowRight','ArrowUp','PageUp','P','p','BrowserBack','MediaTrackPrevious','Previous'];
+  if(nextKeys.includes(k) || nextKeys.includes(c) || n===34 || n===39 || n===40 || n===32){
+    e.preventDefault(); e.stopPropagation(); go(cur+1); return;
+  }
+  if(prevKeys.includes(k) || prevKeys.includes(c) || n===33 || n===37 || n===38){
+    e.preventDefault(); e.stopPropagation(); go(cur-1); return;
+  }
+  if(k==='Escape') $('drawer').classList.add('hidden');
+},true);
 let sx=null; const stg=$('stage');
 stg.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
 stg.addEventListener('touchend',e=>{ if(sx===null)return; const d=e.changedTouches[0].clientX-sx; if(Math.abs(d)>70){ d<0?go(cur+1):go(cur-1);} sx=null; });
