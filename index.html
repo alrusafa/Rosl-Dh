@@ -199,6 +199,21 @@ body.print-mode .printdoc{display:block}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .score{margin:20px auto 0;display:inline-block;background:#fff9e8;border:2px solid var(--gold);border-radius:16px;padding:12px 26px;font-weight:700;color:var(--navy)}
 .score b{font-size:26px;margin-inline-start:6px}.score small{display:block;font-size:13px;color:var(--mut);font-weight:600}
+/* بطاقة العرض أكبر + حجم خط المادة يُضبط تلقائياً لأكبر حجم ممكن */
+.stage{padding:6px}
+.slide{max-width:min(100%,1800px)}
+.slide:not(.quiz) .bd-inner p{font-size:var(--fs,clamp(16px,3.2vw,20px));line-height:1.75}
+.slide:not(.quiz) .hd h2{font-size:clamp(24px,calc(var(--fs,28px)*.85),46px)}
+.slide:not(.quiz) .it .n{min-width:max(34px,calc(var(--fs,20px)*1.45));height:max(34px,calc(var(--fs,20px)*1.45));font-size:max(15px,calc(var(--fs,20px)*.7));margin-top:max(5px,calc(var(--fs,20px)*.2))}
+/* أسئلة «اختبر فهمك»: خط كبير يُضبط تلقائياً، سؤال واحد في كل صفحة */
+.slide.quiz .qq{padding:clamp(14px,calc(var(--fs,20px)*.8),30px);gap:clamp(10px,calc(var(--fs,20px)*.5),22px);border-radius:20px}
+.slide.quiz .qq .qt{font-size:calc(var(--fs,21px)*1.12);line-height:1.7;gap:14px}
+.slide.quiz .qq .qt b{width:max(34px,calc(var(--fs,20px)*1.5));height:max(34px,calc(var(--fs,20px)*1.5));font-size:max(16px,calc(var(--fs,20px)*.75));margin-top:max(4px,calc(var(--fs,20px)*.12))}
+.slide.quiz .opt{font-size:var(--fs,19px);line-height:1.6;min-height:max(58px,calc(var(--fs,19px)*2.4));padding:calc(var(--fs,19px)*.4) calc(var(--fs,19px)*.6);gap:calc(var(--fs,19px)*.6)}
+.slide.quiz .opt .l{width:max(32px,calc(var(--fs,19px)*1.5));height:max(32px,calc(var(--fs,19px)*1.5));font-size:max(15px,calc(var(--fs,19px)*.75))}
+.slide.quiz .opt .mk{width:max(42px,calc(var(--fs,19px)*1.5));height:max(42px,calc(var(--fs,19px)*1.5))}
+.slide.quiz .fb{font-size:calc(var(--fs,19px)*.9);line-height:1.6;padding:calc(var(--fs,19px)*.4) calc(var(--fs,19px)*.6)}
+.slide.fitting,.slide.fitting *{transition:none!important}
 </style>
 </head>
 <body>
@@ -1569,7 +1584,7 @@ function qHTML(n,i){
     const good=st.ok&&j===q.a, bad=st.bad.includes(j);
     return `<button class="opt${good?' ok':''}${bad?' no':''}${st.ok&&!good?' dim':''}" data-k="${k}" data-j="${j}" ${st.ok||bad?'disabled':''}><span class="l">${L[j]}</span><span class="tx">${esc(o)}</span>${good?MK_OK:bad?MK_NO:''}</button>`;}).join('');
   const fb=st.ok?`<div class="fb ok">✔ إجابة صحيحة! ${esc(q.e)}</div>`:st.bad.length?`<div class="fb no">✘ إجابة خاطئة، حاول مرة أخرى.</div>`:'';
-  return `<div class="qq${st.ok?' done':''}" id="q-${k}"><div class="qt"><b>${i+1}</b><span>${esc(q.q)}</span></div>${opts}${fb}</div>`;
+  return `<div class="qq${st.ok?' done':''}" id="q-${k}" data-e="${esc(q.e)}"><div class="qt"><b>${i+1}</b><span>${esc(q.q)}</span></div>${opts}${fb}</div>`;
 }
 function score(){let ok=0,tot=0,ans=0;Object.keys(QZ).forEach(n=>QZ[n].forEach((q,i)=>{tot++;const s=QS[n+'-'+i];if(s&&s.ok){ans++;if(!s.bad.length)ok++;}}));return{ok,tot,ans};}
 $('stage').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;
@@ -1580,30 +1595,95 @@ $('stage').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)r
 
 function slideHTML(s){
   const ic=RI[s.r]||'scale';
-  if(s.k==='quiz') return `<div class="slide quiz"><div class="hd"><div class="tx"><small>القسم ${s.n}: ${esc(s.sec)}</small><h2>اختبر فهمك</h2></div><div class="ill">${ico('quiz')}</div></div><div class="bd"><div class="bd-inner">${QZ[s.n].map((_,i)=>qHTML(s.n,i)).join('')}</div></div></div>`;
+  if(s.k==='quiz') return `<div class="slide quiz"><div class="hd"><div class="tx"><small>القسم ${s.n}: ${esc(s.sec)}</small><h2>اختبر فهمك${s.qi!==undefined&&QZ[s.n].length>1?' ('+(s.qi+1)+' / '+QZ[s.n].length+')':''}</h2></div><div class="ill">${ico('quiz')}</div></div><div class="bd"><div class="bd-inner">${(s.qi!==undefined?[s.qi]:QZ[s.n].map((_,i)=>i)).map(i=>qHTML(s.n,i)).join('')}</div></div></div>`;
   if(s.k==='div') return `<div class="slide"><div class="bd"><div class="bd-inner"><div class="divider"><div class="bigic">${ico(ic)}</div><span class="no">القسم ${s.n}</span><h2>${esc(s.t)}</h2><div class="ln"></div></div></div></div></div>`;
   if(s.k==='end') return `<div class="slide"><div class="bd"><div class="bd-inner"><div class="end"><div class="bigic">${ico('check')}</div><h2>${esc(s.t)}</h2><p>شكراً لحسن إصغائكم</p>${(()=>{const r=score();return r.ans?`<div class="score">نتيجتك في الأسئلة: <b>${r.ok} / ${r.tot}</b><small>إجابات صحيحة من المحاولة الأولى</small></div>`:''})()}</div></div></div></div>`;
-  const solo=s.b.length<=2&&s.b.every(x=>!NUM.test(x));
-  return `<div class="slide"><div class="hd"><div class="tx">${s.t&&s.t!==s.sec?`<small>${esc(s.sec||'المادة')}</small>`:''}<h2>${esc(s.t||s.sec||'')}</h2></div><div class="ill">${ico(ic)}</div></div><div class="bd"><div class="bd-inner"><img class="ph" src="img/s${s.r}.jpg" alt="" onerror="this.remove()">${bodyHTML(s.b,solo)}</div></div><div class="deco">${ico(ic)}</div></div>`;
+  const solo=s.solo!==undefined?s.solo:(s.b.length<=2&&s.b.every(x=>!NUM.test(x)));
+  return `<div class="slide"><div class="hd"><div class="tx">${s.t&&s.t!==s.sec?`<small>${esc(s.sec||'المادة')}</small>`:''}<h2>${esc(s.t||s.sec||'')}${s.cont?' (تابع)':''}</h2></div><div class="ill">${ico(ic)}</div></div><div class="bd"><div class="bd-inner">${s.cont||s.noimg?'':`<img class="ph" src="img/s${s.r}.jpg" alt="" onerror="this.remove();fitSlide()" onload="fitSlide()">`}${bodyHTML(s.b,solo)}</div></div><div class="deco">${ico(ic)}</div></div>`;
 }
 
 // وظيفة تصغير المحتوى ليتناسب مع حجم الشاشة
 function fitSlide() {
-  const bd = document.querySelector('.slide .bd');
-  const inner = document.querySelector('.slide .bd-inner');
+  const sl0 = document.querySelector('#stage .slide');
+  if (!sl0) return;
+  sl0.classList.add('fitting'); // إيقاف الانتقالات أثناء القياس
+  try { fitSlide0(sl0); } finally { sl0.classList.remove('fitting'); }
+}
+function fitSlide0(sl) {
+  const bd = sl.querySelector('.bd'), inner = sl.querySelector('.bd-inner');
   if (!bd || !inner) return;
-  
+
   inner.style.zoom = '1';
-  const bdHeight = bd.clientHeight - 44; // مساحة داخلية تقريبية
-  const innerHeight = inner.scrollHeight;
-  
-  if (innerHeight > bdHeight && bdHeight > 0) {
+  inner.style.width = '100%';
+  sl.style.removeProperty('--fs');
+  if (bd.clientHeight - 44 <= 0) return; // مساحة داخلية تقريبية
+
+  // شرائح المادة النصية: اختيار أكبر حجم خط يتسع للبطاقة
+  const isQuiz = sl.classList.contains('quiz');
+  const isText = !inner.querySelector('.divider,.end') && (isQuiz || inner.querySelector('p'));
+  const dummies = [];
+  if (isQuiz) inner.querySelectorAll('.qq').forEach(q => { if (!q.querySelector('.fb')) { const d = document.createElement('div'); d.className = 'fb ok'; d.style.visibility = 'hidden'; d.textContent = '✔ إجابة صحيحة! ' + (q.dataset.e || ''); q.appendChild(d); dummies.push(d); } });
+  const MIN = 18, MAX = 72;
+  const fits = px => { sl.style.setProperty('--fs', px + 'px'); return inner.scrollHeight <= bd.clientHeight - 44; };
+  if (isText) {
+    let lo = MIN, hi = MAX, best = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (fits(mid)) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    sl.style.setProperty('--fs', (best || MIN) + 'px');
+    if (best) { dummies.forEach(d => d.remove()); return; }
+  }
+
+  // احتياطي: التصغير التلقائي
+  dummies.forEach(d => d.remove());
+  const bdHeight = bd.clientHeight - 44, innerHeight = inner.scrollHeight;
+  if (innerHeight > bdHeight) {
     const scale = bdHeight / innerHeight;
     inner.style.zoom = scale;
     inner.style.width = `${100 / scale}%`;
-  } else {
-    inner.style.width = '100%';
   }
+}
+
+// تقسيم الشرائح الطويلة إلى صفحات إضافية ليبقى الخط كبيراً
+const baseSlides = slides.slice();
+let pgKey = '';
+function paginate(force) {
+  const st = $('stage');
+  if ($('viewer').classList.contains('hidden')) return false;
+  const key = st.clientWidth + 'x' + st.clientHeight;
+  if (!force && key === pgKey) return false;
+  pgKey = key;
+  const prev = slides[cur];
+  const tfs = Math.max(24, Math.min(48, Math.round(st.clientWidth / 30)));
+  const test = o => {
+    st.innerHTML = slideHTML(Object.assign({}, o, {noimg: true}));
+    const sl = st.firstElementChild, bd = sl.querySelector('.bd'), inner = sl.querySelector('.bd-inner');
+    sl.style.setProperty('--fs', tfs + 'px');
+    return inner.scrollHeight <= bd.clientHeight - 44;
+  };
+  const out = [];
+  baseSlides.forEach(s => {
+    if (s.k === 'quiz' && QZ[s.n]) { QZ[s.n].forEach((_, qi) => out.push(Object.assign({}, s, {qi, src: s, pg: qi}))); return; }
+    if (s.k !== 'c' || s.b.length < 2) { out.push(Object.assign({}, s, {src: s, pg: 0})); return; }
+    const solo = s.b.length <= 2 && s.b.every(x => !NUM.test(x));
+    let pg = 0, chunk = [];
+    const mk = b => ({k: 'c', t: s.t, b, sec: s.sec, r: s.r, cont: pg > 0, solo, src: s, pg});
+    s.b.forEach(p => {
+      const trial = chunk.concat([p]);
+      if (chunk.length && !test(mk(trial))) { out.push(mk(chunk)); pg++; chunk = [p]; }
+      else chunk = trial;
+    });
+    out.push(mk(chunk));
+  });
+  const ps = prev && (prev.src || prev), pp = (prev && prev.pg) || 0;
+  slides.length = 0; out.forEach(x => slides.push(x));
+  let ni = slides.findIndex(x => x.src === ps && (x.pg || 0) === pp);
+  if (ni < 0) ni = slides.findIndex(x => x.src === ps);
+  if (ni < 0) ni = Math.min(cur, slides.length - 1);
+  cur = ni;
+  buildToc();
+  return true;
 }
 
 let cur=0;
@@ -1621,12 +1701,18 @@ function go(n,push){
   document.querySelectorAll('#toc a').forEach(a=>a.classList.toggle('on',+a.dataset.i===cur));
   if(push!==false) history.replaceState(null,'','#s'+(cur+1));
 }
-window.addEventListener('resize', fitSlide);
+let rzT;
+window.addEventListener('resize', () => {
+  fitSlide();
+  clearTimeout(rzT);
+  rzT = setTimeout(() => { if (paginate(false)) go(cur, false); }, 200);
+});
 
 function show(v){ 
   $('home').classList.toggle('hidden',v); 
   $('viewer').classList.toggle('hidden',!v); 
   if(v){
+    paginate(true);
     go(cur,false);
     history.replaceState(null,'','#s'+(cur+1));
   }else{
@@ -1634,9 +1720,12 @@ function show(v){
   } 
 }
 
-let last='',h='';
-slides.forEach((s,i)=>{ if(s.k==='div'){h+=`<div class="sec">${s.n}. ${esc(s.t)}</div>`;return;} const lbl=s.k==='quiz'?'✎ اختبار القسم '+s.n:(s.t||s.sec||'الختام'); h+=`<a data-i="${i}"><em>${i+1}</em>${esc(lbl)}</a>`; });
-$('toc').innerHTML=h;
+function buildToc(){
+  let h='';
+  slides.forEach((s,i)=>{ if(s.k==='div'){h+=`<div class="sec">${s.n}. ${esc(s.t)}</div>`;return;} const lbl=s.k==='quiz'?'✎ اختبار القسم '+s.n+(s.qi!==undefined?' — سؤال '+(s.qi+1):''):(s.t||s.sec||'الختام')+(s.cont?' (تابع)':''); h+=`<a data-i="${i}"><em>${i+1}</em>${esc(lbl)}</a>`; });
+  $('toc').innerHTML=h;
+}
+buildToc();
 $('toc').onclick=e=>{const a=e.target.closest('a');if(a){go(+a.dataset.i);$('drawer').classList.add('hidden');}};
 
 // تفعيل ملء الشاشة عند الدخول
