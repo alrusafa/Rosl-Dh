@@ -1640,6 +1640,9 @@ $('toc').onclick=e=>{const a=e.target.closest('a');if(a){go(+a.dataset.i);$('dra
 
 // تفعيل ملء الشاشة عند الدخول
 $('enter').onclick=()=>{
+  const code=prompt('أدخل رمز الدخول');
+  if(code===null)return;
+  if(code.trim()!=='8790'){alert('رمز الدخول غير صحيح');return;}
   show(true);
   const el = document.documentElement;
   if (el.requestFullscreen) {
