@@ -253,6 +253,7 @@ body.print-mode .printdoc{display:block}
 
 <div class="drawer hidden" id="drawer"><div class="ov" id="ov"></div><div class="pn"><h3>فهرس المادة <button id="xd">✕</button></h3><div id="toc"></div></div></div>
 <div class="modal hidden" id="qrm" data-l="1"><div class="bx"><h3>رمز الدخول إلى المادة</h3><p>امسح الرمز بكاميرا الهاتف للدخول وتحميل المادة</p><div id="qr"></div><div class="seg" id="seg"><button data-l="1" class="on">صغير</button><button data-l="2">متوسط</button><button data-l="3">كبير</button></div><div class="u" id="qrurl"></div><div><button id="qrprint">طباعة</button><button id="qrx" style="background:#e8eef6;color:#0b2a4a">إغلاق</button></div></div></div>
+<div class="modal hidden" id="pwm"><div class="bx"><h3>رمز الدخول</h3><p>أدخل رمز الدخول للمتابعة</p><input id="pwi" type="password" inputmode="numeric" autocomplete="off" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:20px;text-align:center;letter-spacing:6px;margin-bottom:10px;direction:ltr;font-family:inherit"><div id="pwe" style="color:#c0392b;font-size:13px;min-height:18px;margin-bottom:6px"></div><button id="pwok">دخول</button><button id="pwno" style="background:#e2e8f0;color:var(--navy)">إلغاء</button></div></div>
 <div class="printdoc" id="printdoc"></div>
 
 <script>/* QRCode (c) Kazuhiko Arase, MIT */
@@ -1639,10 +1640,7 @@ $('toc').innerHTML=h;
 $('toc').onclick=e=>{const a=e.target.closest('a');if(a){go(+a.dataset.i);$('drawer').classList.add('hidden');}};
 
 // تفعيل ملء الشاشة عند الدخول
-$('enter').onclick=()=>{
-  const code=prompt('أدخل رمز الدخول');
-  if(code===null)return;
-  if(code.trim()!=='8790'){alert('رمز الدخول غير صحيح');return;}
+function openMaterial(){
   show(true);
   const el = document.documentElement;
   if (el.requestFullscreen) {
@@ -1651,6 +1649,15 @@ $('enter').onclick=()=>{
     el.webkitRequestFullscreen();
   }
 };
+
+$('enter').onclick=()=>{ $('pwi').value=''; $('pwe').textContent=''; $('pwm').classList.remove('hidden'); setTimeout(()=>{try{$('pwi').focus()}catch(e){}},50); };
+function checkPw(){
+  if($('pwi').value.trim()==='8790'){ $('pwm').classList.add('hidden'); openMaterial(); }
+  else { $('pwe').textContent='رمز الدخول غير صحيح'; $('pwi').value=''; }
+}
+$('pwok').onclick=checkPw;
+$('pwno').onclick=()=>$('pwm').classList.add('hidden');
+$('pwi').addEventListener('keydown',e=>{ if(e.key==='Enter') checkPw(); });
 
 // الخروج من ملء الشاشة عند الرجوع
 $('back').onclick=()=>{
@@ -1666,7 +1673,8 @@ $('next').onclick=()=>go(cur+1); $('prev').onclick=()=>go(cur-1);
 $('menu').onclick=()=>$('drawer').classList.remove('hidden');
 $('ov').onclick=$('xd').onclick=()=>$('drawer').classList.add('hidden');
 document.addEventListener('keydown',e=>{ if($('viewer').classList.contains('hidden'))return;
-  if(e.key==='ArrowLeft')go(cur+1); if(e.key==='ArrowRight')go(cur-1); if(e.key==='Escape')$('drawer').classList.add('hidden'); });
+  if(e.key==='ArrowLeft')go(cur+1); if(e.key==='ArrowRight')go(cur-1);
+  if(e.key==='PageDown'){e.preventDefault();go(cur+1);} if(e.key==='PageUp'){e.preventDefault();go(cur-1);} if(e.key==='Escape')$('drawer').classList.add('hidden'); });
 let sx=null; const stg=$('stage');
 stg.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
 stg.addEventListener('touchend',e=>{ if(sx===null)return; const d=e.changedTouches[0].clientX-sx; if(Math.abs(d)>70){ d<0?go(cur+1):go(cur-1);} sx=null; });
